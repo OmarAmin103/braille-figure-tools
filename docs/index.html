@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Braille Figure Tools: pictures and equations you can touch</title>
+<meta name="description" content="Turn a picture or an equation into a page of braille dots for an embosser. Free, and it runs in your browser.">
+<style>
+:root{--bg:#dfe6ea;--panel:#fff;--ink:#1c2a33;--soft:#4b5b66;--line:#c3ced5;--go:#1f4e79}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:30px 20px 50px}
+h1{font-size:clamp(27px,4.2vw,42px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.lead{margin:0 0 22px;color:var(--soft);max-width:70ch;font-size:17px}
+.work{display:grid;grid-template:"in out" auto "more out" 1fr/minmax(0,1fr) min(734px,100% - 288px,(100vh - 112px)*.97);gap:16px 18px;align-items:start}
+.in{grid-area:in}.out{grid-area:out}.more{grid-area:more}
+.panel{background:var(--panel);border-radius:12px;padding:18px;border:1px solid var(--line)}
+.tabs button{padding:12px 8px} .tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink);border-radius:8px;margin-bottom:16px;background:#fff}
+.tabs button{border:0;background:#fff;border-radius:7px} .tabs button[aria-selected=true],.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+button{font-family:inherit;font-weight:600;font-size:15px;line-height:1.1;padding:12px 14px;border-radius:8px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;text-align:center}
+button:hover:not(:disabled){background:#e9eff3} .tabs button[aria-selected=true]:hover,button[aria-pressed=true]:hover:not(:disabled){background:var(--ink)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.go{background:var(--go);border-color:var(--go);color:#fff} .go:hover:not(:disabled){background:#173c5e}
+:focus-visible{outline:3px solid #a33b00;outline-offset:3px}
+.drop{display:block;border:2px dashed #8896a0;border-radius:10px;padding:16px;text-align:center;color:var(--soft);cursor:pointer} .drop.over{border-color:var(--go);background:#eef4fa} .drop b{color:var(--ink);display:block}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px} input[type=file]:focus-visible+.drop{outline:3px solid #a33b00;outline-offset:3px}
+fieldset{border:0;margin:16px 0 0;padding:0} legend,.name{display:block;font-weight:600;font-size:14px;margin-bottom:6px;padding:0} .field{margin-top:14px} .hint{margin:6px 0 0;color:var(--soft);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:6px} .row button{flex:1 1 auto;padding:11px 6px;font-size:14px} .row button[aria-pressed=true]{background:var(--ink);color:#fff}
+input[type=text]{width:100%;font:17px ui-monospace,Consolas,monospace;padding:11px 12px;border-radius:8px;border:1px solid #74838e;margin-bottom:10px;color:var(--ink)} input[aria-invalid=true]{border:2px solid #a5281b}
+input[type=range]{width:100%;accent-color:var(--go);height:26px}
+.err{color:#a5281b;font-weight:600;font-size:15px;margin:10px 0 0} .err:empty{margin:0}
+#eq input:last-of-type{margin-bottom:0} #eq .err:not(:empty){margin:-2px 0 12px}
+#source{display:block;max-width:100%;max-height:120px;margin:0 auto;border:1px solid var(--line)}
+.facts{color:var(--soft);font-size:15px;overflow-wrap:anywhere} .facts p{margin:0 0 10px} .facts b{color:var(--ink);display:block}
+.save{display:grid;gap:8px;margin-top:14px} .save small{color:var(--soft);font-size:13px} #tune{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.pages{max-width:340px;margin:0 0 12px}
+.sheet{background:#f1e6cb;border-radius:4px;box-shadow:0 10px 26px #1c2a3326;overflow:hidden;transition:opacity .15s} .sheet.off,.facts.off{opacity:.35} canvas{display:block;width:100%}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:38px} .how h2{font-size:18px;margin:0 0 4px} .how p{margin:0;color:var(--soft)}
+footer{margin-top:34px;color:var(--soft);font-size:14px;max-width:85ch} a{color:var(--go)} [hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:720px){main{padding:20px 16px 44px}.lead{font-size:16px;margin-bottom:16px}.how{grid-template-columns:1fr}.work{grid-template:"in" auto "out" auto "more" auto/minmax(0,1fr)}
+ .panel{padding:14px}.pages{max-width:none}input[type=text]{margin-bottom:8px}.choose{display:flex;gap:10px;align-items:center}.choose .field{flex:1;margin:0}#source{max-height:80px;margin:0}.drop{padding:9px;font-size:14px}}
+@media(min-width:721px) and (max-width:900px){#style,#pic .row{display:grid;grid-template-columns:1fr 1fr}}
+@media(forced-colors:active){[aria-selected=true],[aria-pressed=true]{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Pictures and equations you can touch</h1>
+  <p class="lead">Type an equation or add a picture. You get a page for a braille embosser, the printer that punches raised dots into paper. It's free and nothing leaves your device.</p>
+  <div class="work">
+    <div class="panel in">
+      <h2 class="sr">Your equation or picture</h2>
+      <div class="tabs" role="tablist" aria-label="What to convert"><button role="tab" type="button" id="tabEq" aria-selected="true" aria-controls="eq">Equation</button><button role="tab" type="button" id="tabPic" aria-selected="false" aria-controls="pic" tabindex="-1">Picture</button></div>
+      <div id="eq" role="tabpanel" aria-labelledby="tabEq">
+        <label class="name" for="e1">Straight line or quadratic</label>
+        <input type="text" id="e1" value="y = x^2 - 4" spellcheck="false" autocomplete="off" autocapitalize="off">
+        <label class="name" for="e2">Second equation (optional)</label>
+        <input type="text" id="e2" value="y = -0.5x + 3" spellcheck="false" autocomplete="off" autocapitalize="off">
+      </div>
+      <div id="pic" role="tabpanel" aria-labelledby="tabPic" hidden>
+        <div class="choose"><img id="source" alt="" hidden>
+        <div class="field"><input type="file" id="file" accept="image/*"><label class="drop" for="file" id="drop"><b>Choose a picture</b>or drop one here. Simple drawings work best. Words in it won't become braille.</label></div></div>
+        <fieldset><legend>Or try a sample</legend><div class="row"><button type="button" data-s="house">House</button><button type="button" data-s="fish">Fish</button><button type="button" data-s="bars">Bar chart</button><button type="button" data-s="triangle">Triangle</button></div></fieldset>
+      </div>
+      <p class="err" id="err" role="alert"></p>
+    </div>
+    <div class="out">
+      <h2 class="sr">Braille page</h2>
+      <div class="tabs pages" id="pages" role="group" aria-label="Page to show"><button type="button" id="p0" aria-pressed="true">Page 1: graph</button><button type="button" id="p1" aria-pressed="false">Page 2: braille text</button></div>
+      <div class="sheet" id="sheet"><canvas id="paper" role="img" aria-label="Preview of the braille page"></canvas></div>
+    </div>
+    <div class="panel more">
+      <h2 class="sr">Description and download</h2>
+      <div id="tune" hidden>
+        <fieldset style="margin-top:0"><legend>Style</legend><div class="row" id="style"><button type="button" data-v="outline" aria-pressed="true">Outline</button><button type="button" data-v="lines" aria-pressed="false">Line art</button><button type="button" data-v="solid" aria-pressed="false">Solid</button><button type="button" data-v="shaded" aria-pressed="false">Shaded</button></div><p class="hint" id="hint"></p></fieldset>
+        <div class="field" id="detailBox"><label class="name" for="detail">Outline detail</label><input type="range" id="detail" min="0" max="1" step="0.05" value="0.5"></div>
+        <div class="field"><label><input type="checkbox" id="invert"> Swap light and dark</label></div>
+      </div>
+      <div class="facts" id="facts"></div>
+      <div class="save"><button class="go" id="dat" type="button">Download for embosser (.dat)</button><div class="row"><button id="png" type="button">Save picture</button><button id="copy" type="button">Copy as braille text</button></div><small>Embosser settings: 40 cells by 25 lines, single-sided.</small></div>
+      <p class="sr" id="live" role="status"></p>
+    </div>
+  </div>
+  <section class="how">
+    <div><h2>Thin lines</h2><p>When student volunteers read the original project's prints by touch, they followed thin lines more easily than thick ones. They weren't blind readers. So each graph is a line one dot wide. The axes are dotted to feel different, and everything is labelled in braille.</p></div>
+    <div><h2>Spaced for paper</h2><p>Braille dots aren't evenly spaced. Shapes are placed by where each dot sits on paper, in millimetres, so a circle should keep its shape in print.</p></div>
+    <div><h2>A braille caption</h2><p>Every graph comes with a second page in uncontracted Unified English Braille. It gives each equation, where it turns, where it crosses the axes and where two graphs meet.</p></div>
+  </section>
+  <footer>By Omar Amin. This is a rebuild of his final-year project, made with Claude, an AI assistant. The original was tested on an Index Basic-D V4 embosser. This version hasn't been printed yet, and blind readers haven't tested it. <a href="https://github.com/OmarAmin103/braille-figure-tools">Code on GitHub</a></footer>
+</main>
+<script src="braille.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
